@@ -329,7 +329,8 @@ impl Command for CommandTailwind {
         let use_musl = is_linux_musl_env() && version.starts_with("v4");
 
         match (target_os, target_arch) {
-            ("windows", "x86_64") => Ok(format!(
+            // tailwindcss doesn't have windows aarch64 builds in their releases, try to use x64 binaries for all windows archs
+            ("windows", _) => Ok(format!(
                 "https://github.com/{}/{}/releases/download/{}/{}-windows-x64.exe",
                 self.github_owner(),
                 self.github_repo(),
@@ -453,6 +454,12 @@ impl Command for CommandSass {
                         self.github_repo(), version, version
                     )
                 }
+                ("windows", "aarch64") => {
+                    format!(
+                        "https://github.com/sass/{}/releases/download/{}/dart-sass-{}-windows-arm64.zip",
+                        self.github_repo(), version, version
+                    )
+                }
                 ("macos" | "linux", "x86_64") => {
                     format!(
                         "https://github.com/sass/{}/releases/download/{}/dart-sass-{}-{}-x64.tar.gz",
@@ -524,6 +531,9 @@ impl Command for CommandWasmOpt {
         );
         match (target_os, target_arch) {
             ("windows", "x86_64") => Ok(format!("{base_url}-x86_64-windows.tar.gz")),
+            // ci for windows aarch64 was added to binaryen after 123 was released.
+            // replace this string with "{base_url}-arm64-windows.tar.gz" once aarch64 binaries are released
+            ("windows", "aarch64") => Ok(format!("{base_url}-x86_64-windows.tar.gz")),
             ("macos", "x86_64") => Ok(format!("{base_url}-x86_64-macos.tar.gz")),
             ("macos", "aarch64") => Ok(format!("{base_url}-arm64-macos.tar.gz")),
             ("macos", "arm64") => Ok(format!("{base_url}-arm64-macos.tar.gz")),
